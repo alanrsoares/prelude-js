@@ -147,7 +147,59 @@ describe('List.reverse', () => {
   })
 })
 
+describe('List.unfoldr', () => {
+  it('passes each next seed to the generator', () => {
+    const seeds: number[] = []
+    const result = List.unfoldr((n: number): [number, number] | undefined => {
+      seeds.push(n)
+      if (seeds.length > 4) throw new Error('seed did not advance')
+      return n > 0 ? [n, n - 1] : undefined
+    }, 3)
+    expect(seeds).toEqual([3, 2, 1, 0])
+    expect(result).toEqual([3, 2, 1])
+  })
+})
+
+describe('right scans', () => {
+  it('passes the current value before the accumulator and keeps original indexes', () => {
+    const xs = ['h', 'e', 'l', 'l']
+    const result = List.scanr(
+      (x: string, acc: string, i, array) => {
+        expect(array).toBe(xs)
+        expect(x).toBe(xs[i])
+        return x + acc
+      },
+      'o',
+      xs,
+    )
+    expect(result).toEqual(['hello', 'ello', 'llo', 'lo', 'o'])
+  })
+
+  it('skips missing elements in right scans', () => {
+    const xs = [1, 2, 3]
+    Reflect.deleteProperty(xs, 1)
+    const add = (x: number, acc: number) => x + acc
+    expect(List.scanr(add, 0, xs)).toEqual([4, 3, 0])
+    expect(List.scanr1(add, xs)).toEqual([4, 3])
+  })
+
+  it('uses the last value as the initial accumulator in scanr1', () => {
+    expect(List.scanr1((x: number, acc) => x - acc, [1, 2, 3])).toEqual([2, -1, 3])
+  })
+})
+
 describe('List.uniqueBy', () => {
+  it('skips holes but keeps explicit undefined values', () => {
+    const xs = Array<number | undefined>(2)
+    expect(List.unique(xs)).toHaveLength(0)
+    xs[1] = undefined
+    expect(List.unique(xs)).toStrictEqual([undefined])
+  })
+
+  it('preserves the first projected value when both signs of zero occur', () => {
+    expect(List.uniqueBy((x: number) => -x, [0, -0])).toEqual([-0])
+  })
+
   it('finds unique items by an accessor', () => {
     const input = [
       { color: 'orange' },
@@ -163,6 +215,13 @@ describe('List.uniqueBy', () => {
 })
 
 describe('List.unique', () => {
+  it('distinguishes objects and primitives with the same string representation', () => {
+    const a = { id: 1 }
+    const b = { id: 2 }
+    expect(List.unique([1, '1', a, b, a])).toEqual([1, '1', a, b])
+    expect(List.union<number | string>([1, 2], ['1'])).toEqual([1, 2, '1'])
+  })
+
   it('finds unique items', () => {
     expect(List.unique([1, 2, 3, 2, 2, 1, 3, 2, 0, 9])).toEqual([1, 2, 3, 0, 9])
   })
@@ -536,7 +595,7 @@ describe('List.zip', () => {
       ],
     },
     {
-      xs: [1, 2, 3],
+      xs: [1, 2, 3, 4],
       ys: [4, 5],
       expected: [
         [1, 4],
@@ -561,6 +620,7 @@ describe('List.zipWith', () => {
   it('combines two lists element-wise', () => {
     expect(List.zipWith(id, [], [])).toEqual([])
     expect(List.zipWith(sum, [1, 2, 3], [3, 2, 1])).toEqual([4, 4, 4])
+    expect(List.zipWith(sum, [1, 2, 3, 4], [9])).toEqual([10])
   })
 
   it('is curried', () => {

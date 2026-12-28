@@ -42,6 +42,20 @@ describe('Func.js', () => {
   })
 
   describe('Func.memoize', () => {
+    it('distinguishes argument identity, order and arity', () => {
+      let calls = 0
+      const memo = Func.memoize((..._args: unknown[]) => ++calls)
+      const first = { id: 1 }
+      const second = { id: 1 }
+      expect(memo(first)).toBe(1)
+      expect(memo(second)).toBe(2)
+      expect(memo(first, second)).toBe(3)
+      expect(memo(second, first)).toBe(4)
+      expect(memo()).toBe(5)
+      expect(memo(first)).toBe(1)
+      expect(memo()).toBe(5)
+    })
+
     it('Should call a memoized function only once', () => {
       let called = 0
       const length = (x: string) => ++called && x.length

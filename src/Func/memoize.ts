@@ -9,12 +9,24 @@
 export default function memoize<A extends readonly unknown[], R>(
   fn: (...args: A) => R,
 ): (...args: A) => R {
-  const memo: Record<string, R> = {}
+  interface Entry {
+    children: Map<unknown, Entry>
+    value?: R
+  }
+  const root: Entry = { children: new Map() }
   return (...args: A) => {
-    const key = args.map((arg) => arg + typeof arg).join('')
-    if (!(key in memo)) {
-      memo[key] = fn(...args)
+    let entry = root
+    for (const arg of args) {
+      let child = entry.children.get(arg)
+      if (!child) {
+        child = { children: new Map() }
+        entry.children.set(arg, child)
+      }
+      entry = child
     }
-    return memo[key] as R
+    if (!('value' in entry)) {
+      entry.value = fn(...args)
+    }
+    return entry.value as R
   }
 }
