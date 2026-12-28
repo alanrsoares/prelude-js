@@ -13,7 +13,7 @@ const unfoldr = curry((fn: (seed: unknown) => [unknown, unknown] | undefined, b:
   let that = fn(b)
   while (that) {
     result.push(that[0])
-    that = fn(b)
+    that = fn(that[1])
   }
   return result
 }) as unknown as {

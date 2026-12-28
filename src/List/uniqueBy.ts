@@ -1,6 +1,4 @@
 import curry from '../Func/curry.js'
-import merge from '../Obj/merge.js'
-import values from '../Obj/values.js'
 import type { Accessor } from '../types.js'
 
 /**
@@ -12,8 +10,7 @@ import type { Accessor } from '../types.js'
  * ```
  */
 const uniqueBy = curry((fn: Accessor<unknown, unknown>, xs: readonly unknown[]) => {
-  const reducer = (acc: Record<string, unknown>, x: unknown) => merge(acc, { [`K_${x}`]: x })
-  return values(xs.map(fn).reduce(reducer, {}))
+  return Array.from(new Set(xs.map(fn)))
 }) as unknown as {
   <A, B>(fn: Accessor<A, B>): (xs: readonly A[]) => B[]
   <A, B>(fn: Accessor<A, B>, xs: readonly A[]): B[]
