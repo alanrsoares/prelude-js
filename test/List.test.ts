@@ -175,12 +175,31 @@ describe('right scans', () => {
     expect(result).toEqual(['hello', 'ello', 'llo', 'lo', 'o'])
   })
 
+  it('skips missing elements in right scans', () => {
+    const xs = [1, 2, 3]
+    Reflect.deleteProperty(xs, 1)
+    const add = (x: number, acc: number) => x + acc
+    expect(List.scanr(add, 0, xs)).toEqual([4, 3, 0])
+    expect(List.scanr1(add, xs)).toEqual([4, 3])
+  })
+
   it('uses the last value as the initial accumulator in scanr1', () => {
     expect(List.scanr1((x: number, acc) => x - acc, [1, 2, 3])).toEqual([2, -1, 3])
   })
 })
 
 describe('List.uniqueBy', () => {
+  it('skips holes but keeps explicit undefined values', () => {
+    const xs = Array<number | undefined>(2)
+    expect(List.unique(xs)).toHaveLength(0)
+    xs[1] = undefined
+    expect(List.unique(xs)).toStrictEqual([undefined])
+  })
+
+  it('preserves the first projected value when both signs of zero occur', () => {
+    expect(List.uniqueBy((x: number) => -x, [0, -0])).toEqual([-0])
+  })
+
   it('finds unique items by an accessor', () => {
     const input = [
       { color: 'orange' },

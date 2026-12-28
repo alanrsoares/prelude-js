@@ -16,6 +16,7 @@ const scanr = curry(
   ) => {
     const result = [init]
     for (let i = xs.length - 1; i >= 0; i--) {
+      if (!(i in xs)) continue
       result.push(fn(xs[i], result[result.length - 1], i, xs))
     }
     return result.reverse()

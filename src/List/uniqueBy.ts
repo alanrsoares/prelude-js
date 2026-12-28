@@ -10,7 +10,15 @@ import type { Accessor } from '../types.js'
  * ```
  */
 const uniqueBy = curry((fn: Accessor<unknown, unknown>, xs: readonly unknown[]) => {
-  return Array.from(new Set(xs.map(fn)))
+  const seen = new Set<unknown>()
+  const result: unknown[] = []
+  xs.forEach((value, index, array) => {
+    const key = fn(value, index, array)
+    if (seen.has(key)) return
+    seen.add(key)
+    result.push(key)
+  })
+  return result
 }) as unknown as {
   <A, B>(fn: Accessor<A, B>): (xs: readonly A[]) => B[]
   <A, B>(fn: Accessor<A, B>, xs: readonly A[]): B[]
